@@ -23,8 +23,8 @@ class ProtocolCfgService(BaseModuleService):
     OPERATION_TERM = "接入"
     LIST_FIELDS = ["配置编号", "协议名称", "传输方式", "数据格式", "报文分隔符", "心跳间隔", "超时秒数", "配置版本"]
     REQUIRED_FIELDS = ["配置编号", "协议名称", "传输方式"]
-    STATUS_ORDER = ["草稿", "待验证", "已生效", "已废弃"]
-    ACTION_RULES = {"提交验证": "待验证", "标记生效": "已生效", "标记废弃": "已废弃"}
+    STATUS_ORDER = ["草稿", "待验证", "已生效", "已废弃", "已归档"]
+    ACTION_RULES = {"提交验证": "待验证", "标记生效": "已生效", "标记废弃": "已废弃", "归档": "已归档"}
     NEGATIVE_ACTIONS = []
 
     def version_upgrade(self, config_id: str, new_version: str) -> dict[str, Any]:

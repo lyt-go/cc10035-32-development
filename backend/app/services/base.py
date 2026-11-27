@@ -43,6 +43,22 @@ class BaseModuleService:
     def get_entry(self, entry_id: int) -> dict[str, Any] | None:
         return store.find(self.MODULE, entry_id)
 
+    def update_entry(
+        self, entry_id: int, values: dict[str, Any]
+    ) -> tuple[dict[str, Any] | None, str]:
+        """更新一条记录：允许更新业务字段（含 LIST_FIELDS 之外的扩展字段）。
+
+        ``id`` 不允许通过此方法修改；状态流转仍应走 :meth:`run_action`。
+        """
+        entry = store.find(self.MODULE, entry_id)
+        if entry is None:
+            return None, f"{self.ENTITY} {entry_id} 不存在或已归档"
+        for key, value in (values or {}).items():
+            if key == "id":
+                continue
+            entry[key] = value
+        return entry, ""
+
     def create_entry(self, values: dict[str, Any]) -> tuple[dict[str, Any] | None, list[str]]:
         missing = [
             field for field in self.REQUIRED_FIELDS

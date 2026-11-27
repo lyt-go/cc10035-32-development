@@ -15,6 +15,8 @@
       </div>
     </header>
 
+    <ReviewArchivePanel v-if="meta.key === 'msg_decode' || meta.key === 'review_archive'" />
+
     <div class="stat-row">
       <article v-for="item in stats" :key="item.label" class="stat-card">
         <span class="stat-label">{{ item.label }}</span>
@@ -100,13 +102,14 @@ import {
   createEntry,
   downloadEntries,
   listEntries,
-  moduleMeta,
   runAction as applyAction,
 } from '@/api/backend-service'
+import { resolveModuleMeta } from '@/data/modules'
 import type { EntryRow } from '@/data/types'
+import ReviewArchivePanel from '@/components/ReviewArchivePanel.vue'
 
 const props = defineProps<{ moduleKey: string }>()
-const meta = moduleMeta(props.moduleKey)
+const meta = resolveModuleMeta(props.moduleKey)
 const rows = ref<EntryRow[]>([])
 const total = ref(0)
 const errorMessage = ref('')

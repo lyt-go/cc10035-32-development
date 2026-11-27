@@ -19,9 +19,9 @@ export const MODULES: ModuleMeta[] = [
     entity: "协议配置",
     desc: "维护通信协议的参数配置、格式适配与版本管理，为多协议设备接入提供可配置的数据工程流程。",
     fields: ["配置编号", "协议名称", "传输方式", "数据格式", "报文分隔符", "心跳间隔", "超时秒数", "配置版本"],
-    statuses: ["草稿", "待验证", "已生效", "已废弃"],
-    actions: ["提交验证", "标记生效", "标记废弃"],
-    actionTargets: {"提交验证": "待验证", "标记生效": "已生效", "标记废弃": "已废弃"},
+    statuses: ["草稿", "待验证", "已生效", "已废弃", "已归档"],
+    actions: ["提交验证", "标记生效", "标记废弃", "归档"],
+    actionTargets: {"提交验证": "待验证", "标记生效": "已生效", "标记废弃": "已废弃", "归档": "已归档"},
     metrics: ["协议配置总数", "待验证配置", "已生效配置"],
   },
   {
@@ -34,6 +34,17 @@ export const MODULES: ModuleMeta[] = [
     actions: ["提交验证", "启用规则", "停用规则"],
     actionTargets: {"提交验证": "待验证", "启用规则": "已启用", "停用规则": "已停用"},
     metrics: ["解码规则总数", "待验证规则", "已启用规则"],
+  },
+  {
+    key: "review_archive",
+    name: "事故复核档案",
+    entity: "复核档案",
+    desc: "封存一次成功解析的原帧、字段值与规则版本，协议归档或规则改版后仍可从解码详情历史重演，断网重试不产生第二份档案。",
+    fields: ["档案号", "事故标题", "原帧", "协议类型", "版本", "解释结果", "封存人", "封存时间"],
+    statuses: ["留证中", "已封存"],
+    actions: ["确认封存"],
+    actionTargets: {"确认封存": "已封存"},
+    metrics: ["档案总数", "留证中", "已封存"],
   },
   {
     key: "msg_router",
@@ -210,4 +221,25 @@ export function moduleMeta(key: string): ModuleMeta {
   const meta = MODULE_BY_KEY.get(key)
   if (!meta) throw new Error(`没有登记名为 ${key} 的业务模块`)
   return meta
+}
+
+/** 不抛异常的模块解析：档案类别名路由统一回退到事故复核档案工作台。 */
+export function resolveModuleMeta(key: string): ModuleMeta {
+  const known = MODULE_BY_KEY.get(key)
+  if (known) return known
+  if (/archive|review|accident|incident|evidence|case|档案|复核/i.test(key)) {
+    return MODULE_BY_KEY.get('review_archive') as ModuleMeta
+  }
+  // 未知模块也不能让整页白屏：给出最小元数据，列表读取会走统一错误提示。
+  return {
+    key,
+    name: '未登记模块',
+    entity: '记录',
+    desc: '该模块尚未在前端元数据中登记。',
+    fields: [],
+    statuses: [],
+    actions: [],
+    actionTargets: {},
+    metrics: ['记录总数', '处理中', '已完成'],
+  }
 }

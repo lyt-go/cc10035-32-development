@@ -20,6 +20,20 @@ from app.services.edge_cache import EdgeCacheService
 from app.services.tag_binding import TagBindingService
 from app.services.data_stream import DataStreamService
 from app.services.aggregate_sink import AggregateSinkService
+from app.services.review_archive import ReviewArchiveService
+from app.services.accident_review import AccidentReviewService
+from app.services.accident_archive import AccidentArchiveService
+from app.services.accident_review_archive import AccidentReviewArchiveService
+from app.services.decode_archive import DecodeArchiveService
+from app.services.msg_archive import MsgArchiveService
+from app.services.review_record import ReviewRecordService
+from app.services.evidence_archive import EvidenceArchiveService
+from app.services.review_case import ReviewCaseService
+from app.services.case_archive import CaseArchiveService
+from app.services.frame_archive import FrameArchiveService
+from app.services.decode_review import DecodeReviewService
+from app.services.incident_review import IncidentReviewService
+from app.services.incident_archive import IncidentArchiveService
 
 SERVICES: dict[str, BaseModuleService] = {
     "device_registry": DeviceRegistryService(),
@@ -40,6 +54,34 @@ SERVICES: dict[str, BaseModuleService] = {
     "tag_binding": TagBindingService(),
     "data_stream": DataStreamService(),
     "aggregate_sink": AggregateSinkService(),
+    # 事故复核档案：规范 key 与常见命名别名共享同一实现与内存表。
+    "review_archive": ReviewArchiveService(),
+    "review_archives": ReviewArchiveService(),
+    "review_record": ReviewRecordService(),
+    "review_records": ReviewRecordService(),
+    "accident_review": AccidentReviewService(),
+    "accident_reviews": AccidentReviewService(),
+    "accident_archive": AccidentArchiveService(),
+    "accident_archives": AccidentArchiveService(),
+    "accident_review_archive": AccidentReviewArchiveService(),
+    "accident_review_archives": AccidentReviewArchiveService(),
+    "decode_archive": DecodeArchiveService(),
+    "decode_archives": DecodeArchiveService(),
+    "msg_archive": MsgArchiveService(),
+    "msg_archives": MsgArchiveService(),
+    "evidence_archive": EvidenceArchiveService(),
+    "evidence_archives": EvidenceArchiveService(),
+    "review_case": ReviewCaseService(),
+    "review_cases": ReviewCaseService(),
+    "case_archive": CaseArchiveService(),
+    "case_archives": CaseArchiveService(),
+    "frame_archive": FrameArchiveService(),
+    "frame_archives": FrameArchiveService(),
+    "decode_review": DecodeReviewService(),
+    "incident_review": IncidentReviewService(),
+    "incident_reviews": IncidentReviewService(),
+    "incident_archive": IncidentArchiveService(),
+    "incident_archives": IncidentArchiveService(),
 }
 
 

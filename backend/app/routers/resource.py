@@ -91,6 +91,28 @@ def create_entry(module: str, payload: EntryPayload) -> ActionResult:
     return ActionResult(ok=True, message=f"{service.ENTITY}已登记", entry=entry)
 
 
+@router.put("/{module}/{entry_id}", response_model=ActionResult)
+@router.patch("/{module}/{entry_id}", response_model=ActionResult)
+async def update_entry(module: str, entry_id: int, request: Request) -> ActionResult:
+    """更新记录字段（如调整解码偏移、发布新版本）。
+
+    同时兼容规范包装 ``{"values": {...}}`` 与直接传字段对象。
+    """
+    service = require_service(module)
+    try:
+        body = await request.json()
+    except Exception:  # noqa: BLE001 - 空 body 时按空更新处理
+        body = {}
+    if isinstance(body, dict) and isinstance(body.get("values"), dict):
+        values = body["values"]
+    elif isinstance(body, dict):
+        values = body
+    else:
+        values = {}
+    entry, message = service.update_entry(entry_id, values)
+    return ActionResult(ok=entry is not None, message=message or f"{service.ENTITY}已更新", entry=entry)
+
+
 @router.post("/{module}/{entry_id}/actions", response_model=ActionResult)
 def run_action(module: str, entry_id: int, payload: ActionPayload) -> ActionResult:
     service = require_service(module)

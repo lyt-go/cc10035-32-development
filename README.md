@@ -79,3 +79,48 @@ npm run dev
 
 领域：数据工程
 子方向：数据采集、爬虫与RPA
+
+## 事故复核档案（报文解析依据封存与重演）
+
+协议规则停用、归档或改版偏移后，历史报文无法再按当时的规则解释。报文解码页
+（`/msg_decode`）顶部的「事故复核档案 · 解析依据封存与重演」工作台用于把
+**同一次成功解析**的原帧、字段值与规则版本整体冻结：
+
+- **封存依据自洽**：档案保存 `parse_snapshot.rule_snapshot`（偏移/长度/类型/版本），
+  历史重演只用该快照重新解码，绝不回查现行生效规则，因此版本 A（偏移 2 → 温度 12）
+  封存后，即便版本 B 改偏移得到 28，档案重演仍是 12，而「当前解释」给出 28。
+- **两阶段办理**：`留证中` 草稿可在「未完成留证」里继续办理；`已封存` 档案承诺可重演。
+  协议配置 `归档` 与在办留证相遇时，归档接口可返回 `409 evidence_in_progress`，
+  页面仍可凭冻结快照完成该草稿。
+- **断网重试不重复**：前端为每一帧生成并在 localStorage 持久化稳定的
+  `Idempotency-Key`，工作台草稿也会本地留存；半回复断开后点「重试」携带同一令牌，
+  后端返回同一档案号。服务端同时按请求幂等键与「同帧已有封存档案」做去重。
+
+温度对照示例（工作台「载入温度对照示例」按钮，或
+`POST /api/review-archives/demo/version {"version":"A"|"B"}`）：
+
+- 原帧 HEX：`A55A0C1C`
+- 版本 A：`字段偏移=2, uint8` → `0x0C = 12`
+- 版本 B：`字段偏移=3, uint8` → `0x1C = 28`
+
+主要 HTTP 接口（同时注册了 `review_archive(s)`、`accident_review(s)`、
+`accident_archive(s)`、`incident_*`、`decode_archive(s)`、`evidence_archive(s)`、
+`archives` 等多种命名，下划线/连字符/camelCase 均可）：
+
+| 方法与路径 | 说明 |
+| --- | --- |
+| `POST /api/msg_decode/parse` | 按现行已启用规则解析（body/query 参数，兼容 `raw_hex`/`raw_message`） |
+| `POST /api/review-archives/drafts` | 创建「留证中」草稿（支持 `Idempotency-Key`） |
+| `POST /api/review-archives/seal` | 一步封存为「已封存」档案（幂等） |
+| `GET  /api/review-archives/drafts` | 未完成留证列表（续办入口） |
+| `GET  /api/review-archives/{编号}` | 档案详情（记录在 `archive`/`entry` 字段内） |
+| `POST /api/review-archives/{编号}/confirm` | 确认完成；版本/锁冲突返回 409，`use_snapshot=true` 按冻结依据完成 |
+| `GET/POST /api/review-archives/{编号}/replay` | 历史重演（冻结依据 → 12） |
+| `GET/POST /api/review-archives/{编号}/current` | 当前解释（现行规则 → 28） |
+| `GET  /api/review-archives/{编号}/compare` | 一次返回历史值与当前值对照 |
+| `POST /api/protocol_cfg/archive-version` | 协议配置归档；有在办留证时默认 409，`force=true` 可强制 |
+
+领域实现：`backend/app/services/review_archive.py`（含多命名别名服务），
+HTTP 适配：`backend/app/routers/review_archive.py`，
+前端工作台：`frontend/src/components/ReviewArchivePanel.vue`。
+
